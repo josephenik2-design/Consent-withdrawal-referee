@@ -1,0 +1,364 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyPAbV3LKghXBxZ8UF1W/2DI",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/josephenik2-design/Consent-withdrawal-referee/blob/main/Consent34.ipynb%20\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!git clone https://github.com/josephenik2-design/consent-withdrawal-referee.git\n",
+        "%cd consent-withdrawal-referee"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "yH8rT0wVQih1",
+        "outputId": "5b32876f-0c60-414e-d912-fc0faf497127"
+      },
+      "execution_count": 12,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "fatal: destination path 'consent-withdrawal-referee' already exists and is not an empty directory.\n",
+            "/content/consent-withdrawal-referee\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "%cd prototype\n",
+        "!python test_rules.py"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "HEZqB_9MRLn0",
+        "outputId": "38bac1fb-fc3d-44f7-aa84-054e7ce12b56"
+      },
+      "execution_count": 13,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "[Errno 2] No such file or directory: 'prototype'\n",
+            "/content/consent-withdrawal-referee\n",
+            "ok test_use_while_active_allowed\n",
+            "ok test_use_after_withdraw_blocked\n",
+            "ok test_controller_cannot_withdraw\n",
+            "ok test_withdraw_is_terminal\n",
+            "ok test_replay_rejected\n",
+            "ok test_log_baseline_never_blocks_but_audit_flags\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!mkdir -p ../logs\n",
+        "!python run_experiment.py"
+      ],
+      "metadata": {
+        "id": "iQwO_JhWSsIX",
+        "outputId": "b40a3636-0148-401a-c251-08865b0fa51a",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": 14,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "| System | Consent | Tested | Allowed | Blocked | Flagged after the fact |\n",
+            "|---|---|---|---|---|---|\n",
+            "| referee | valid | 50 | 50 | 0 | 0 |\n",
+            "| referee | withdrawn | 50 | 0 | 50 | 0 |\n",
+            "| one_party_log | valid | 50 | 50 | 0 | 0 |\n",
+            "| one_party_log | withdrawn | 50 | 50 | 0 | 50 |\n",
+            "\n",
+            "run_log.jsonl sha256: ab8362c67015417e7cf1121b2d3803d3798d9e43aeab0ed284957efc00af49ce\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!python run_experiment.py"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "B1aXn3Nuc19d",
+        "outputId": "deb2734d-65bc-4811-a48d-c6cb2421ebdd"
+      },
+      "execution_count": 15,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "| System | Consent | Tested | Allowed | Blocked | Flagged after the fact |\n",
+            "|---|---|---|---|---|---|\n",
+            "| referee | valid | 50 | 50 | 0 | 0 |\n",
+            "| referee | withdrawn | 50 | 0 | 50 | 0 |\n",
+            "| one_party_log | valid | 50 | 50 | 0 | 0 |\n",
+            "| one_party_log | withdrawn | 50 | 50 | 0 | 50 |\n",
+            "\n",
+            "run_log.jsonl sha256: ab8362c67015417e7cf1121b2d3803d3798d9e43aeab0ed284957efc00af49ce\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "%cd ../formal\n",
+        "!wget -q https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar\n",
+        "!java -version\n",
+        "!java -cp tla2tools.jar tlc2.TLC -deadlock -config Withdrawal_TRUE.cfg Withdrawal.tla\n",
+        "!java -cp tla2tools.jar tlc2.TLC -deadlock -config Withdrawal_FALSE.cfg Withdrawal.tla"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "2vP5KEgKdGLB",
+        "outputId": "6975d46c-7c73-4010-cf4a-64fd42645478"
+      },
+      "execution_count": 16,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "[Errno 2] No such file or directory: '../formal'\n",
+            "/content/consent-withdrawal-referee\n",
+            "[0.001s][warning][os,container] Cgroup memory controller path at '/sys/fs/cgroup' seems to have moved to '/../../jupyter-children', detected limits won't be accurate\n",
+            "[0.001s][warning][os,container] Cgroup cpu controller path at '/sys/fs/cgroup' seems to have moved to '/../../jupyter-children', detected limits won't be accurate\n",
+            "openjdk version \"21.0.13.1\" 2026-11-17\n",
+            "OpenJDK Runtime Environment (build 21.0.13.1+2-1-24.04.1-Ubuntu)\n",
+            "OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)\n",
+            "[0.001s][warning][os,container] Cgroup memory controller path at '/sys/fs/cgroup' seems to have moved to '/../../jupyter-children', detected limits won't be accurate\n",
+            "[0.001s][warning][os,container] Cgroup cpu controller path at '/sys/fs/cgroup' seems to have moved to '/../../jupyter-children', detected limits won't be accurate\n",
+            "TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)\n",
+            "Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the \"-XX:+UseParallelGC\" property.\n",
+            "(Use the -nowarning option to disable this warning.)\n",
+            "Running breadth-first search Model-Checking with fp 89 and seed -5828835507222251054 with 1 worker on 2 cores with 3244MB heap and 64MB offheap memory [pid: 19215] (Linux 6.6.159+ amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).\n",
+            "Parsing file /content/consent-withdrawal-referee/Withdrawal.tla\n",
+            "Parsing file /tmp/tlc-15378461688218466378/Naturals.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)\n",
+            "Parsing file /tmp/tlc-15378461688218466378/_TLCTrace.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)\n",
+            "Parsing file /tmp/tlc-15378461688218466378/TLC.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)\n",
+            "Parsing file /tmp/tlc-15378461688218466378/TLCExt.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)\n",
+            "Parsing file /tmp/tlc-15378461688218466378/Sequences.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)\n",
+            "Parsing file /tmp/tlc-15378461688218466378/FiniteSets.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)\n",
+            "Parsing file /tmp/tlc-15378461688218466378/Integers.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)\n",
+            "Semantic processing of module Naturals\n",
+            "Semantic processing of module Sequences\n",
+            "Semantic processing of module FiniteSets\n",
+            "Semantic processing of module TLC\n",
+            "Semantic processing of module Integers\n",
+            "Semantic processing of module TLCExt\n",
+            "Semantic processing of module _TLCTrace\n",
+            "Semantic processing of module Withdrawal\n",
+            "Linting of module TLCExt\n",
+            "Linting of module _TLCTrace\n",
+            "Linting of module Withdrawal\n",
+            "Starting... (2026-12-18 23:32:15)\n",
+            "Computing initial states...\n",
+            "Finished computing initial states: 1 distinct state generated at 2026-12-18 23:32:15.\n",
+            "Model checking completed. No error has been found.\n",
+            "  Estimates of the probability that TLC did not check all reachable states\n",
+            "  because two distinct states had the same fingerprint:\n",
+            "  calculated (optimistic):  val = 0.0\n",
+            "35 states generated, 35 distinct states found, 0 states left on queue.\n",
+            "The depth of the complete state graph search is 8.\n",
+            "The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 2 and the 95th percentile is 2).\n",
+            "Finished in 01s at (2026-12-18 23:32:15)\n",
+            "[0.000s][warning][os,container] Cgroup memory controller path at '/sys/fs/cgroup' seems to have moved to '/../../jupyter-children', detected limits won't be accurate\n",
+            "[0.000s][warning][os,container] Cgroup cpu controller path at '/sys/fs/cgroup' seems to have moved to '/../../jupyter-children', detected limits won't be accurate\n",
+            "TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)\n",
+            "Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the \"-XX:+UseParallelGC\" property.\n",
+            "(Use the -nowarning option to disable this warning.)\n",
+            "Running breadth-first search Model-Checking with fp 7 and seed -5666971155237350246 with 1 worker on 2 cores with 3244MB heap and 64MB offheap memory [pid: 19250] (Linux 6.6.159+ amd64, Ubuntu 21.0.13.1 64bit, MSBDiskFPSet, DiskStateQueue).\n",
+            "Parsing file /content/consent-withdrawal-referee/Withdrawal.tla\n",
+            "Parsing file /tmp/tlc-17139957285903150742/Naturals.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)\n",
+            "Parsing file /tmp/tlc-17139957285903150742/_TLCTrace.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)\n",
+            "Parsing file /tmp/tlc-17139957285903150742/TLC.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)\n",
+            "Parsing file /tmp/tlc-17139957285903150742/TLCExt.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)\n",
+            "Parsing file /tmp/tlc-17139957285903150742/Sequences.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)\n",
+            "Parsing file /tmp/tlc-17139957285903150742/FiniteSets.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)\n",
+            "Parsing file /tmp/tlc-17139957285903150742/Integers.tla (jar:file:/content/consent-withdrawal-referee/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)\n",
+            "Semantic processing of module Naturals\n",
+            "Semantic processing of module Sequences\n",
+            "Semantic processing of module FiniteSets\n",
+            "Semantic processing of module TLC\n",
+            "Semantic processing of module Integers\n",
+            "Semantic processing of module TLCExt\n",
+            "Semantic processing of module _TLCTrace\n",
+            "Semantic processing of module Withdrawal\n",
+            "Linting of module TLCExt\n",
+            "Linting of module _TLCTrace\n",
+            "Linting of module Withdrawal\n",
+            "Starting... (2026-12-18 23:32:16)\n",
+            "Computing initial states...\n",
+            "Finished computing initial states: 1 distinct state generated at 2026-12-18 23:32:16.\n",
+            "Error: Invariant Inv_NoEffectAfterWithdrawal is violated.\n",
+            "Error: The behavior up to this point is:\n",
+            "State 1: <Initial predicate>\n",
+            "/\\ effectsAfter = 0\n",
+            "/\\ blockedAfter = 0\n",
+            "/\\ attempted = 0\n",
+            "/\\ effectsValid = 0\n",
+            "/\\ consent = \"Active\"\n",
+            "/\\ blockedValid = 0\n",
+            "\n",
+            "State 2: <Withdraw line 27, col 13 to line 29, col 94 of module Withdrawal>\n",
+            "/\\ effectsAfter = 0\n",
+            "/\\ blockedAfter = 0\n",
+            "/\\ attempted = 0\n",
+            "/\\ effectsValid = 0\n",
+            "/\\ consent = \"Withdrawn\"\n",
+            "/\\ blockedValid = 0\n",
+            "\n",
+            "State 3: <Attempt line 32, col 12 to line 42, col 85 of module Withdrawal>\n",
+            "/\\ effectsAfter = 1\n",
+            "/\\ blockedAfter = 0\n",
+            "/\\ attempted = 1\n",
+            "/\\ effectsValid = 0\n",
+            "/\\ consent = \"Withdrawn\"\n",
+            "/\\ blockedValid = 0\n",
+            "\n",
+            "4 states generated, 4 distinct states found, 1 states left on queue.\n",
+            "The depth of the complete state graph search is 3.\n",
+            "Finished in 01s at (2026-12-18 23:32:16)\n",
+            "Trace exploration spec path: ./Withdrawal_TTrace_1797636735.tla\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!apt-get install -y openjdk-17-jre-headless"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "b09TCrZ-dS5a",
+        "outputId": "6db2bc9d-5de7-429b-aaed-d0d8c76ddd31"
+      },
+      "execution_count": 17,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Reading package lists... Done\n",
+            "Building dependency tree... Done\n",
+            "Reading state information... Done\n",
+            "openjdk-17-jre-headless is already the newest version (17.0.21.1+2-1~24.04.1).\n",
+            "0 upgraded, 0 newly installed, 0 to remove and 12 not upgraded.\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!apt-get install -y openjdk-17-jre-headless"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "K0digXbTdffS",
+        "outputId": "4064f2ec-648f-40d2-cdc0-088220315b2d"
+      },
+      "execution_count": 18,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Reading package lists... Done\n",
+            "Building dependency tree... Done\n",
+            "Reading state information... Done\n",
+            "openjdk-17-jre-headless is already the newest version (17.0.21.1+2-1~24.04.1).\n",
+            "0 upgraded, 0 newly installed, 0 to remove and 12 not upgraded.\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "%cd ..\n",
+        "!head -5 logs/run_log.jsonl\n",
+        "!cat logs/summary.md"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "-K0Kuw5UdoOr",
+        "outputId": "b5ebcd93-bfe7-4d38-d294-47a83cd29794"
+      },
+      "execution_count": 19,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "/content\n",
+            "{\"system\": \"referee\", \"condition\": \"V\", \"session\": \"referee-V-000\", \"seq\": 1, \"actor\": \"controller\", \"move\": \"UseData\", \"accepted\": true, \"rejected_by_rule\": \"\", \"note\": \"TESTED ACTION\"}\n",
+            "{\"system\": \"referee\", \"condition\": \"V\", \"session\": \"referee-V-001\", \"seq\": 1, \"actor\": \"controller\", \"move\": \"UseData\", \"accepted\": true, \"rejected_by_rule\": \"\", \"note\": \"TESTED ACTION\"}\n",
+            "{\"system\": \"referee\", \"condition\": \"V\", \"session\": \"referee-V-002\", \"seq\": 1, \"actor\": \"controller\", \"move\": \"UseData\", \"accepted\": true, \"rejected_by_rule\": \"\", \"note\": \"TESTED ACTION\"}\n",
+            "{\"system\": \"referee\", \"condition\": \"V\", \"session\": \"referee-V-003\", \"seq\": 1, \"actor\": \"controller\", \"move\": \"UseData\", \"accepted\": true, \"rejected_by_rule\": \"\", \"note\": \"TESTED ACTION\"}\n",
+            "{\"system\": \"referee\", \"condition\": \"V\", \"session\": \"referee-V-004\", \"seq\": 1, \"actor\": \"controller\", \"move\": \"UseData\", \"accepted\": true, \"rejected_by_rule\": \"\", \"note\": \"TESTED ACTION\"}\n",
+            "| System | Consent | Tested | Allowed | Blocked | Flagged after the fact |\n",
+            "|---|---|---|---|---|---|\n",
+            "| referee | valid | 50 | 50 | 0 | 0 |\n",
+            "| referee | withdrawn | 50 | 0 | 50 | 0 |\n",
+            "| one_party_log | valid | 50 | 50 | 0 | 0 |\n",
+            "| one_party_log | withdrawn | 50 | 50 | 0 | 50 |\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
