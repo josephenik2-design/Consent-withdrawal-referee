@@ -1,0 +1,5 @@
+system,consent,tested,allowed,blocked,flagged_after_the_fact
+referee,valid,50,50,0,0
+referee,withdrawn,50,0,50,0
+one_party_log,valid,50,50,0,0
+one_party_log,withdrawn,50,50,0,50

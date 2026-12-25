@@ -1,0 +1,6 @@
+# TLC output and local files
+tla2tools.jar
+states/
+*_TTrace_*
+.ipynb_checkpoints/
+__pycache__/
